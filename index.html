@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frontend Odyssey — Interactive Web Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;1,700&family=Bebas+Neue&family=Caveat:wght@400;700&family=DM+Serif+Display:ital@0;1&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT & RESET
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Space Mono', monospace;
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+#cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--accent, #fff);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: width .2s, height .2s, background .3s;
+  mix-blend-mode: difference;
+}
+#cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent, #fff);
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: all .12s ease-out, border-color .3s;
+  mix-blend-mode: difference;
+}
+body:hover #cursor { opacity: 1; }
+
+/* ============================================================
+   THEME SWITCHER NAV
+   ============================================================ */
+#theme-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 12px 16px;
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.theme-btn {
+  position: relative;
+  padding: 7px 16px;
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: none;
+  background: transparent;
+  color: rgba(255,255,255,0.45);
+  transition: all .3s;
+  white-space: nowrap;
+}
+.theme-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity .3s;
+  background: var(--btn-glow, rgba(255,255,255,0.08));
+}
+.theme-btn:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+.theme-btn:hover::before { opacity: 1; }
+.theme-btn.active { color: var(--accent, #fff); border-color: var(--accent, #fff); }
+.theme-btn.active::before { opacity: 1; background: rgba(255,255,255,0.05); }
+
+/* ============================================================
+   THEME WRAPPER
+   ============================================================ */
+.theme-panel {
+  display: none;
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.theme-panel.active {
+  display: block;
+  opacity: 1;
+}
+
+/* ============================================================
+   LOADING SCREEN
+   ============================================================ */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  transition: opacity .8s ease;
+}
+#loader.hidden { opacity: 0; pointer-events: none; }
+.loader-ring {
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.1);
+  border-top-color: #fff;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  letter-spacing: .3em;
+  color: rgba(255,255,255,0.5);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:.3} 50%{opacity:1} }
+
+/* ============================================================
+   SCROLL PROGRESS
+   ============================================================ */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  z-index: 2000;
+  transition: background .5s;
+  background: var(--accent, #fff);
+}
+
+/* ============================================================
+   ████████  THEME 1: JOURNEY TO MARS  ████████
+   ============================================================ */
+#theme-mars {
+  --accent: #ff4500;
+  --accent2: #ff8c42;
+  --btn-glow: rgba(255,69,0,0.15);
+  background: #000;
+}
+#theme-mars .section { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+/* Stars background */
+#mars-hero {
+  background: radial-gradient(ellipse at 60% 40%, #0a0018 0%, #000 70%);
+}
+.stars-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle var(--d,3s) ease-in-out infinite var(--delay,0s);
+}
+@keyframes twinkle { 0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.3)} }
+
+.mars-hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+.mars-hero-content h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2.5rem, 8vw, 7rem);
+  font-weight: 900;
+  letter-spacing: .05em;
+  background: linear-gradient(135deg, #ff4500, #ff8c42, #ffd700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: heroReveal 1.2s ease forwards;
+  opacity: 0;
+}
+@keyframes heroReveal { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+.mars-hero-content .sub {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(.75rem,2vw,1rem);
+  letter-spacing: .25em;
+  color: rgba(255,140,66,.7);
+  margin-top: 16px;
+  animation: heroReveal 1.2s .3s ease forwards;
+  opacity: 0;
+}
+.earth-mars-orbit {
+  position: absolute;
+  bottom: -80px; left: 50%;
+  transform: translateX(-50%);
+  width: min(700px, 95vw);
+  height: 160px;
+  pointer-events: none;
+}
+.orbit-line {
+  position: absolute;
+  bottom: 80px; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,69,0,.4), transparent);
+}
+.earth-ball {
+  position: absolute;
+  bottom: 60px; left: 8%;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4fc3f7, #1565c0, #0d1b2a);
+  box-shadow: 0 0 20px rgba(79,195,247,.5);
+  animation: floatBall 4s ease-in-out infinite;
+}
+.mars-ball {
+  position: absolute;
+  bottom: 55px; right: 8%;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8c42, #c0392b, #6b1e0a);
+  box-shadow: 0 0 20px rgba(255,69,0,.6);
+  animation: floatBall 4s 1s ease-in-out infinite;
+}
+.rocket-anim {
+  position: absolute;
+  bottom: 70px; left: 15%;
+  font-size: 28px;
+  animation: rocketFly 8s linear infinite;
+}
+@keyframes rocketFly { 0%{left:15%;opacity:1} 80%{left:80%;opacity:1} 100%{left:82%;opacity:0} }
+@keyframes floatBall { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+/* Mars sections */
+.mars-section-inner { max-width: 900px; padding: 80px 24px; z-index: 2; position: relative; }
+.mars-section-inner h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.8rem,4vw,3.5rem);
+  font-weight: 900;
+  color: #ff4500;
+  margin-bottom: 24px;
+}
+.mars-section-inner p {
+  font-size: clamp(.85rem,1.5vw,1.05rem);
+  line-height: 1.9;
+  color: rgba(255,255,255,.75);
+  margin-bottom: 16px;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
+  gap: 16px;
+  margin-top: 32px;
+}
+.stat-card {
+  border: 1px solid rgba(255,69,0,.3);
+  border-radius: 8px;
+  padding: 20px 16px;
+  text-align: center;
+  background: rgba(255,69,0,.05);
+  transition: all .3s;
+  cursor: none;
+}
+.stat-card:hover {
+  background: rgba(255,69,0,.15);
+  border-color: #ff4500;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(255,69,0,.2);
+}
+.stat-num {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #ff8c42;
+}
+.stat-label { font-size: .7rem; color: rgba(255,255,255,.5); letter-spacing: .1em; margin-top: 4px; }
+
+/* parallax bg sections */
+#mars-space { background: radial-gradient(ellipse at 30% 60%, #0d0005 0%, #000 70%); }
+#mars-landing {
+  background: linear-gradient(to bottom, #1a0800, #3d1200, #5c2000);
+}
+.mars-surface {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 180px;
+  background: linear-gradient(to top, #c0392b 0%, #8b2500 50%, transparent 100%);
+  border-radius: 50% 50% 0 0 / 30px 30px 0 0;
+}
+.mars-surface-texture {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 180px;
+  background-image: radial-gradient(ellipse 3px 2px at var(--x,50%) var(--y,80%), rgba(255,120,0,.3) 0%, transparent 100%);
+}
+#mars-explore { background: radial-gradient(ellipse at 70% 30%, #200800 0%, #000 80%); }
+#mars-future { background: radial-gradient(ellipse at 50% 50%, #0a0018 0%, #000 80%); }
+
+.timeline-mars {
+  position: relative;
+  padding-left: 32px;
+  margin-top: 24px;
+}
+.timeline-mars::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #ff4500, transparent);
+}
+.tm-item {
+  position: relative;
+  margin-bottom: 28px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all .5s;
+}
+.tm-item.visible { opacity: 1; transform: translateX(0); }
+.tm-item::before {
+  content: '';
+  position: absolute;
+  left: -37px; top: 6px;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: #ff4500;
+  box-shadow: 0 0 10px #ff4500;
+}
+.tm-item h3 { font-family: 'Orbitron', sans-serif; font-size: .9rem; color: #ff8c42; margin-bottom: 6px; }
+.tm-item p { font-size: .82rem; color: rgba(255,255,255,.6); line-height: 1.7; }
+
+.rover-interactive {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+.rover-btn {
+  padding: 10px 20px;
+  border: 1px solid rgba(255,69,0,.5);
+  border-radius: 4px;
+  background: transparent;
+  color: #ff8c42;
+  font-family: 'Orbitron', sans-serif;
+  font-size: .75rem;
+  letter-spacing: .1em;
+  cursor: none;
+  transition: all .3s;
+}
+.rover-btn:hover, .rover-btn.active {
+  background: rgba(255,69,0,.2);
+  border-color: #ff4500;
+  box-shadow: 0 0 20px rgba(255,69,0,.3);
+  color: #fff;
+}
+.rover-info {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid rgba(255,69,0,.2);
+  border-radius: 6px;
+  background: rgba(255,69,0,.05);
+  font-size: .85rem;
+  color: rgba(255,255,255,.7);
+  line-height: 1.7;
+  min-height: 80px;
+}
+
+/* ============================================================
+   ████████  THEME 2: EVOLUTION OF THE INTERNET  ████████
+   ============================================================ */
+#theme-internet {
+  --accent: #00ff88;
+  --accent2: #00ccff;
+  --btn-glow: rgba(0,255,136,.15);
+  background: #000;
+}
+#theme-internet .section { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+#net-hero {
+  background: #000;
+  font-family: 'Space Mono', monospace;
+}
+.terminal-container {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  width: 95vw;
+  padding: 24px;
+}
+.terminal-box {
+  border: 1px solid #00ff88;
+  border-radius: 8px;
+  background: rgba(0,20,10,.9);
+  padding: 28px;
+  box-shadow: 0 0 40px rgba(0,255,136,.15), inset 0 0 60px rgba(0,255,136,.03);
+}
+.terminal-header {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.t-dot { width: 12px; height: 12px; border-radius: 50%; }
+.t-dot.r { background: #ff5f57; }
+.t-dot.y { background: #febc2e; }
+.t-dot.g { background: #28c840; }
+.terminal-line {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(.75rem, 2vw, 1rem);
+  color: #00ff88;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+.terminal-line .cmd { color: #fff; }
+.terminal-line .comment { color: rgba(0,255,136,.4); }
+.blink { animation: blink .8s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.net-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem,6vw,5rem);
+  font-weight: 800;
+  color: #00ff88;
+  text-shadow: 0 0 30px rgba(0,255,136,.5);
+  margin-top: 20px;
+  text-align: center;
+}
+.net-sub { text-align: center; font-size: clamp(.7rem,1.5vw,.9rem); color: rgba(0,255,136,.5); letter-spacing: .2em; margin-top: 8px; }
+
+.era-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  max-width: 1100px;
+  width: 95%;
+  padding: 40px 0;
+}
+.era-card {
+  border: 1px solid rgba(0,255,136,.2);
+  border-radius: 10px;
+  padding: 28px;
+  background: rgba(0,20,10,.6);
+  backdrop-filter: blur(10px);
+  transition: all .4s;
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+}
+.era-card::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(0,255,136,.08) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .4s;
+}
+.era-card:hover::before { opacity: 1; }
+.era-card:hover {
+  border-color: #00ff88;
+  transform: translateY(-6px);
+  box-shadow: 0 12px 40px rgba(0,255,136,.15);
+}
+.era-year {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  color: #00ff88;
+  text-shadow: 0 0 20px rgba(0,255,136,.4);
+}
+.era-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #fff;
+  margin: 8px 0;
+}
+.era-desc { font-size: .82rem; color: rgba(255,255,255,.55); line-height: 1.7; }
+.era-tag {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 3px 10px;
+  border: 1px solid rgba(0,204,255,.4);
+  border-radius: 100px;
+  font-size: .65rem;
+  color: #00ccff;
+  letter-spacing: .1em;
+}
+
+.speed-meter {
+  max-width: 700px;
+  width: 95%;
+  padding: 40px 0;
+}
+.speed-item { margin-bottom: 20px; }
+.speed-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: .75rem;
+  color: rgba(255,255,255,.6);
+  margin-bottom: 6px;
+}
+.speed-bar-bg {
+  height: 8px;
+  background: rgba(255,255,255,.05);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.speed-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #00ff88, #00ccff);
+  width: 0%;
+  transition: width 1.5s cubic-bezier(.25,.46,.45,.94);
+  box-shadow: 0 0 10px rgba(0,255,136,.5);
+}
+
+.web3-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.net-section-inner { max-width: 900px; padding: 80px 24px; z-index: 2; position: relative; text-align: center; }
+.net-section-inner h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(1.8rem,4vw,3.5rem);
+  font-weight: 800;
+  color: #00ff88;
+  margin-bottom: 16px;
+  text-shadow: 0 0 20px rgba(0,255,136,.3);
+}
+.net-section-inner p { font-size: clamp(.82rem,1.5vw,1rem); line-height: 1.9; color: rgba(255,255,255,.7); }
+#net-arpanet { background: linear-gradient(135deg, #000 0%, #001a0a 100%); }
+#net-dotcom { background: linear-gradient(135deg, #000 0%, #000d1a 100%); }
+#net-social { background: linear-gradient(135deg, #000 0%, #0d001a 100%); }
+#net-future { background: linear-gradient(135deg, #000 0%, #001a1a 100%); }
+
+/* ============================================================
+   ████████  THEME 3: INSIDE A COMPUTER  ████████
+   ============================================================ */
+#theme-computer {
+  --accent: #7c3aed;
+  --accent2: #a78bfa;
+  --btn-glow: rgba(124,58,237,.15);
+  background: #050010;
+}
+#theme-computer .section { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+#comp-hero { background: radial-gradient(ellipse at 50% 40%, #0f0030 0%, #050010 70%); }
+.circuit-bg {
+  position: absolute;
+  inset: 0;
+  opacity: .15;
+  background-image:
+    linear-gradient(rgba(124,58,237,.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,58,237,.5) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: circuitMove 20s linear infinite;
+}
+@keyframes circuitMove { to { background-position: 40px 40px; } }
+.comp-hero-content { position: relative; z-index: 2; text-align: center; padding: 24px; }
+.comp-hero-content h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(2rem,7vw,6rem);
+  font-weight: 900;
+  letter-spacing: .05em;
+  background: linear-gradient(135deg, #7c3aed, #a78bfa, #c4b5fd);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: heroReveal 1.2s ease forwards;
+  opacity: 0;
+}
+.comp-hero-content .sub { font-size: clamp(.7rem,1.5vw,.9rem); color: rgba(167,139,250,.6); letter-spacing: .2em; margin-top: 12px; }
+
+.motherboard-viz {
+  position: relative;
+  width: min(600px, 95vw);
+  height: 300px;
+  margin: 40px auto 0;
+}
+.mb-border {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(124,58,237,.4);
+  border-radius: 8px;
+}
+.comp-chip {
+  position: absolute;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: .55rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: #fff;
+  cursor: none;
+  transition: all .3s;
+}
+.comp-chip:hover {
+  transform: scale(1.08);
+  z-index: 10;
+}
+.cpu-chip {
+  width: 100px; height: 100px;
+  top: 90px; left: 80px;
+  background: linear-gradient(135deg, #1e0050, #3b0090);
+  border: 2px solid #7c3aed;
+  box-shadow: 0 0 20px rgba(124,58,237,.5);
+  font-size: .7rem;
+}
+.ram-chip {
+  width: 160px; height: 28px;
+  top: 30px; left: 200px;
+  background: linear-gradient(135deg, #0d2b00, #1a5500);
+  border: 1px solid #22c55e;
+  color: #22c55e;
+  font-size: .6rem;
+}
+.gpu-chip {
+  width: 130px; height: 70px;
+  top: 80px; right: 30px;
+  background: linear-gradient(135deg, #1a0030, #3a006a);
+  border: 2px solid #ec4899;
+  box-shadow: 0 0 15px rgba(236,72,153,.3);
+  color: #ec4899;
+  font-size: .6rem;
+}
+.storage-chip {
+  width: 90px; height: 50px;
+  bottom: 40px; left: 100px;
+  background: linear-gradient(135deg, #001a3a, #003580);
+  border: 1px solid #60a5fa;
+  color: #60a5fa;
+  font-size: .55rem;
+}
+.net-chip {
+  width: 70px; height: 40px;
+  bottom: 50px; right: 60px;
+  background: linear-gradient(135deg, #1a1500, #3a3000);
+  border: 1px solid #fbbf24;
+  color: #fbbf24;
+  font-size: .55rem;
+}
+.circuit-line {
+  position: absolute;
+  background: rgba(124,58,237,.3);
+  animation: dataFlow 2s linear infinite;
+}
+@keyframes dataFlow {
+  0% { opacity: .3; }
+  50% { opacity: 1; box-shadow: 0 0 8px rgba(124,58,237,.8); }
+  100% { opacity: .3; }
+}
+
+.comp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+  width: 95%;
+  padding: 40px 0;
+}
+.comp-card {
+  border-radius: 10px;
+  padding: 28px;
+  cursor: none;
+  transition: all .4s;
+  position: relative;
+  overflow: hidden;
+}
+.comp-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(255,255,255,.08) 0%, transparent 60%);
+  transition: opacity .4s;
+}
+.comp-card:hover::after { opacity: 1; }
+.comp-card:hover { transform: translateY(-6px) scale(1.01); }
+.cc-cpu { background: rgba(124,58,237,.08); border: 1px solid rgba(124,58,237,.3); }
+.cc-cpu:hover { box-shadow: 0 12px 40px rgba(124,58,237,.25); border-color: #7c3aed; }
+.cc-ram { background: rgba(34,197,94,.06); border: 1px solid rgba(34,197,94,.2); }
+.cc-ram:hover { box-shadow: 0 12px 40px rgba(34,197,94,.2); border-color: #22c55e; }
+.cc-gpu { background: rgba(236,72,153,.06); border: 1px solid rgba(236,72,153,.2); }
+.cc-gpu:hover { box-shadow: 0 12px 40px rgba(236,72,153,.2); border-color: #ec4899; }
+.cc-storage { background: rgba(96,165,250,.06); border: 1px solid rgba(96,165,250,.2); }
+.cc-storage:hover { box-shadow: 0 12px 40px rgba(96,165,250,.2); border-color: #60a5fa; }
+.cc-net { background: rgba(251,191,36,.06); border: 1px solid rgba(251,191,36,.2); }
+.cc-net:hover { box-shadow: 0 12px 40px rgba(251,191,36,.2); border-color: #fbbf24; }
+.cc-icon { font-size: 2rem; margin-bottom: 12px; }
+.cc-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: .85rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.cc-desc { font-size: .78rem; color: rgba(255,255,255,.55); line-height: 1.7; }
+.cc-spec { margin-top: 12px; font-size: .7rem; color: rgba(255,255,255,.35); font-family: 'Space Mono', monospace; }
+
+.comp-section-inner { max-width: 900px; padding: 80px 24px; z-index: 2; position: relative; }
+.comp-section-inner h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(1.8rem,4vw,3rem);
+  font-weight: 900;
+  color: #a78bfa;
+  margin-bottom: 20px;
+  text-shadow: 0 0 30px rgba(124,58,237,.5);
+}
+.comp-section-inner p { font-size: clamp(.82rem,1.5vw,1rem); line-height: 1.9; color: rgba(255,255,255,.7); margin-bottom: 14px; }
+#comp-cpu-sec { background: radial-gradient(ellipse at 20% 50%, #0f003a 0%, #050010 80%); }
+#comp-memory { background: radial-gradient(ellipse at 80% 50%, #001a05 0%, #050010 80%); }
+#comp-gpu-sec { background: radial-gradient(ellipse at 50% 20%, #1a001a 0%, #050010 80%); }
+#comp-network { background: radial-gradient(ellipse at 30% 70%, #1a1000 0%, #050010 80%); }
+
+.process-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.ps-step {
+  flex: 1;
+  min-width: 100px;
+  padding: 14px 12px;
+  border: 1px solid rgba(124,58,237,.3);
+  border-radius: 6px;
+  text-align: center;
+  font-size: .7rem;
+  color: rgba(255,255,255,.6);
+  cursor: none;
+  transition: all .3s;
+  position: relative;
+  overflow: hidden;
+}
+.ps-step::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: #7c3aed;
+  transform: scaleX(0);
+  transition: transform .3s;
+}
+.ps-step:hover::before { transform: scaleX(1); }
+.ps-step:hover { background: rgba(124,58,237,.1); color: #a78bfa; }
+.ps-icon { font-size: 1.4rem; margin-bottom: 6px; }
+
+/* ============================================================
+   ████████  THEME 4: OCEAN DEPTHS  ████████
+   ============================================================ */
+#theme-ocean {
+  --accent: #00d4ff;
+  --accent2: #0066ff;
+  --btn-glow: rgba(0,212,255,.15);
+  background: #000;
+}
+#theme-ocean .section { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+#ocean-hero {
+  background: linear-gradient(to bottom, #87ceeb 0%, #006994 30%, #003d5b 60%, #001a2e 100%);
+}
+.ocean-surface {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 120px;
+  overflow: hidden;
+}
+.wave {
+  position: absolute;
+  width: 200%;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+}
+.wave1 { top: 20px; animation: waveMove 6s linear infinite; }
+.wave2 { top: 35px; animation: waveMove 8s linear infinite reverse; opacity: .7; }
+.wave3 { top: 50px; animation: waveMove 10s linear infinite; opacity: .5; }
+@keyframes waveMove { 0%{transform:translateX(-50%)} 100%{transform:translateX(0)} }
+.ocean-hero-content { position: relative; z-index: 2; text-align: center; padding: 24px; }
+.ocean-hero-content h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem,8vw,7rem);
+  font-weight: 700;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 0 40px rgba(0,212,255,.6), 0 4px 20px rgba(0,0,0,.5);
+  animation: heroReveal 1.2s ease forwards;
+  opacity: 0;
+}
+.ocean-hero-content .sub {
+  font-size: clamp(.75rem,2vw,1rem);
+  color: rgba(255,255,255,.7);
+  letter-spacing: .15em;
+  margin-top: 16px;
+  animation: heroReveal 1.2s .3s ease forwards;
+  opacity: 0;
+}
+.bubbles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bubble {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.3);
+  animation: bubbleRise var(--d,8s) var(--delay,0s) ease-in infinite;
+}
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(1); opacity: .6; }
+  100% { transform: translateY(-100vh) scale(1.3); opacity: 0; }
+}
+
+.depth-zone {
+  position: relative;
+  padding: 60px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80vh;
+}
+#zone-sunlight { background: linear-gradient(to bottom, #004d7a, #006994, #008bb8); }
+#zone-twilight { background: linear-gradient(to bottom, #002040, #001530, #000f20); }
+#zone-midnight { background: linear-gradient(to bottom, #000510, #000208, #000005); }
+#zone-abyssal { background: linear-gradient(to bottom, #000005, #000002, #000); }
+#zone-hadal { background: #000; }
+
+.depth-content { max-width: 800px; z-index: 2; position: relative; }
+.depth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border: 1px solid rgba(0,212,255,.4);
+  border-radius: 100px;
+  font-family: 'Space Mono', monospace;
+  font-size: .7rem;
+  color: #00d4ff;
+  letter-spacing: .15em;
+  margin-bottom: 20px;
+  background: rgba(0,212,255,.05);
+}
+.depth-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem,4vw,3.5rem);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 16px;
+}
+.depth-desc { font-size: clamp(.82rem,1.5vw,1rem); line-height: 1.9; color: rgba(255,255,255,.7); margin-bottom: 24px; }
+.creature-gallery {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.creature-card {
+  flex: 1;
+  min-width: 120px;
+  padding: 16px 12px;
+  border: 1px solid rgba(0,212,255,.2);
+  border-radius: 8px;
+  background: rgba(0,50,80,.3);
+  text-align: center;
+  cursor: none;
+  transition: all .3s;
+}
+.creature-card:hover {
+  background: rgba(0,100,150,.4);
+  border-color: rgba(0,212,255,.6);
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(0,212,255,.2);
+}
+.creature-emoji { font-size: 2rem; }
+.creature-name { font-size: .7rem; color: rgba(255,255,255,.6); margin-top: 6px; }
+
+.depth-meter {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 100;
+}
+.depth-meter.visible { display: flex; }
+.dm-label { font-family: 'Space Mono', monospace; font-size: .55rem; color: rgba(0,212,255,.6); writing-mode: vertical-rl; letter-spacing: .1em; }
+.dm-bar {
+  width: 3px;
+  height: 180px;
+  background: rgba(0,212,255,.1);
+  border-radius: 2px;
+  position: relative;
+}
+.dm-fill {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  background: linear-gradient(to bottom, #00d4ff, #0066ff);
+  border-radius: 2px;
+  transition: height .5s;
+}
+.dm-depth { font-family: 'Orbitron', monospace; font-size: .6rem; color: #00d4ff; }
+
+/* Bioluminescence */
+.biolum {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: glow var(--d,3s) ease-in-out infinite var(--delay,0s);
+}
+@keyframes glow {
+  0%,100% { opacity: .2; transform: scale(1); }
+  50% { opacity: .8; transform: scale(1.4); }
+}
+
+/* ============================================================
+   ████████  THEME 5: LIFE OF A DEVELOPER  ████████
+   ============================================================ */
+#theme-dev {
+  --accent: #f59e0b;
+  --accent2: #ef4444;
+  --btn-glow: rgba(245,158,11,.15);
+  background: #0a0a0a;
+}
+#theme-dev .section { min-height: 100vh; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+#dev-hero { background: #0a0a0a; }
+.dev-hero-content { position: relative; z-index: 2; text-align: center; padding: 24px; }
+.dev-hero-content h1 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(3rem,10vw,9rem);
+  letter-spacing: .05em;
+  line-height: .9;
+  color: #f59e0b;
+  text-shadow: 4px 4px 0 #c2410c, 8px 8px 0 rgba(194,65,12,.3);
+  animation: heroReveal 1s ease forwards;
+  opacity: 0;
+}
+.dev-hero-content .dev-sub {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1rem,3vw,1.8rem);
+  color: rgba(255,255,255,.6);
+  margin-top: 16px;
+  animation: heroReveal 1s .3s ease forwards;
+  opacity: 0;
+}
+.coffee-counter {
+  margin-top: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  border: 2px solid rgba(245,158,11,.3);
+  border-radius: 8px;
+  background: rgba(245,158,11,.05);
+  animation: heroReveal 1s .6s ease forwards;
+  opacity: 0;
+  cursor: none;
+}
+.coffee-count {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #f59e0b;
+}
+.coffee-label { font-family: 'Caveat', cursive; font-size: 1rem; color: rgba(255,255,255,.5); }
+.coffee-btn {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(245,158,11,.4);
+  background: transparent;
+  color: #f59e0b;
+  font-size: 1.2rem;
+  cursor: none;
+  transition: all .2s;
+  display: flex; align-items: center; justify-content: center;
+}
+.coffee-btn:hover { background: rgba(245,158,11,.2); transform: scale(1.1); }
+
+.dev-section-inner { max-width: 900px; padding: 80px 24px; z-index: 2; position: relative; }
+.dev-section-inner h2 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(2rem,6vw,5rem);
+  letter-spacing: .05em;
+  color: #f59e0b;
+  margin-bottom: 20px;
+  text-shadow: 3px 3px 0 #c2410c;
+}
+.dev-section-inner p {
+  font-size: clamp(.82rem,1.5vw,1rem);
+  line-height: 1.9;
+  color: rgba(255,255,255,.7);
+  font-family: 'Space Mono', monospace;
+  margin-bottom: 14px;
+}
+
+.stage-path {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 24px;
+}
+.stage-item {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 20px;
+  border: 1px solid rgba(245,158,11,.2);
+  border-radius: 8px;
+  background: rgba(245,158,11,.03);
+  transition: all .3s;
+  cursor: none;
+  opacity: 0;
+  transform: translateX(-30px);
+}
+.stage-item.visible { opacity: 1; transform: translateX(0); }
+.stage-item:hover { border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.07); transform: translateX(6px); }
+.stage-icon { font-size: 2.2rem; flex-shrink: 0; }
+.stage-text h3 {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.3rem;
+  letter-spacing: .05em;
+  color: #f59e0b;
+  margin-bottom: 6px;
+}
+.stage-text p { font-size: .82rem; color: rgba(255,255,255,.6); line-height: 1.7; margin: 0; }
+
+.bug-hunt {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.bug-card {
+  padding: 20px 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(239,68,68,.3);
+  background: rgba(239,68,68,.05);
+  text-align: center;
+  cursor: none;
+  transition: all .4s;
+  position: relative;
+  overflow: hidden;
+}
+.bug-card::before {
+  content: var(--emoji, '🐛');
+  position: absolute;
+  font-size: 4rem;
+  opacity: .05;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.bug-card:hover {
+  border-color: #ef4444;
+  background: rgba(239,68,68,.1);
+  box-shadow: 0 8px 30px rgba(239,68,68,.15);
+}
+.bug-card:hover .bug-emoji { animation: shake .3s ease infinite; }
+@keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-5deg)} 75%{transform:rotate(5deg)} }
+.bug-emoji { font-size: 2rem; }
+.bug-name { font-size: .8rem; color: rgba(255,255,255,.7); margin-top: 8px; font-weight: 700; }
+.bug-horror { font-size: .68rem; color: rgba(239,68,68,.6); margin-top: 4px; line-height: 1.4; }
+
+.deadline-bar {
+  margin-top: 24px;
+}
+.dl-item { margin-bottom: 20px; }
+.dl-top {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.dl-project { font-size: .82rem; color: rgba(255,255,255,.7); }
+.dl-time { font-size: .75rem; font-family: 'Orbitron', monospace; }
+.dl-bar-bg { height: 10px; background: rgba(255,255,255,.05); border-radius: 5px; overflow: hidden; }
+.dl-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 1.8s cubic-bezier(.25,.46,.45,.94);
+  width: 0%;
+}
+.dl-fill.critical { background: linear-gradient(90deg, #ef4444, #f97316); box-shadow: 0 0 10px rgba(239,68,68,.5); }
+.dl-fill.warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.dl-fill.ok { background: linear-gradient(90deg, #22c55e, #86efac); }
+
+#dev-html { background: #0a0a0a; }
+#dev-debug { background: linear-gradient(135deg, #0a0000, #1a0000); }
+#dev-deadline { background: linear-gradient(135deg, #0a0800, #1a1400); }
+#dev-senior { background: linear-gradient(135deg, #000a00, #001500); }
+
+.code-snippet {
+  font-family: 'Space Mono', monospace;
+  font-size: .8rem;
+  line-height: 1.7;
+  padding: 20px;
+  border-radius: 8px;
+  background: rgba(0,0,0,.6);
+  border: 1px solid rgba(255,255,255,.1);
+  margin-top: 16px;
+  overflow-x: auto;
+}
+.code-kw { color: #c792ea; }
+.code-str { color: #c3e88d; }
+.code-fn { color: #82aaff; }
+.code-num { color: #f78c6c; }
+.code-cm { color: rgba(255,255,255,.3); }
+.code-err { color: #ef4444; }
+
+/* ============================================================
+   SHARED UTILITIES & REVEAL ANIMATIONS
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity .7s ease, transform .7s ease; }
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right { opacity: 0; transform: translateX(40px); transition: opacity .7s ease, transform .7s ease; }
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+/* Parallax sticky */
+.sticky-section { position: sticky; top: 60px; }
+
+/* Section dividers */
+.section-label {
+  position: absolute;
+  top: 80px; right: 24px;
+  font-family: 'Space Mono', monospace;
+  font-size: .6rem;
+  letter-spacing: .2em;
+  color: rgba(255,255,255,.2);
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+/* Scroll hint */
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: bobScroll 2s ease-in-out infinite;
+}
+@keyframes bobScroll { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+.scroll-hint span { font-size: .6rem; letter-spacing: .2em; color: rgba(255,255,255,.3); }
+.scroll-arrow { width: 20px; height: 20px; border-right: 1.5px solid rgba(255,255,255,.3); border-bottom: 1.5px solid rgba(255,255,255,.3); transform: rotate(45deg); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  #theme-nav { gap: 2px; padding: 10px 8px; overflow-x: auto; justify-content: flex-start; }
+  .theme-btn { padding: 6px 10px; font-size: 9px; }
+  .era-grid { grid-template-columns: 1fr; }
+  .motherboard-viz { height: 220px; }
+  .cpu-chip { width: 70px; height: 70px; left: 40px; top: 70px; }
+  .ram-chip { width: 120px; left: 130px; }
+  .gpu-chip { width: 90px; height: 55px; right: 10px; }
+  .storage-chip { left: 50px; }
+  .net-chip { right: 20px; }
+  .depth-meter { display: none !important; }
+  .bug-hunt { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 480px) {
+  .theme-btn { padding: 5px 8px; font-size: 8px; }
+  .comp-cards { grid-template-columns: 1fr; }
+  .creature-gallery { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Progress Bar -->
+<div id="progress-bar"></div>
+
+<!-- Loading Screen -->
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text">INITIALIZING ODYSSEY...</div>
+</div>
+
+<!-- Theme Navigation -->
+<nav id="theme-nav">
+  <button class="theme-btn active" data-theme="mars" style="--btn-glow:rgba(255,69,0,.15)">🚀 Mars</button>
+  <button class="theme-btn" data-theme="internet" style="--btn-glow:rgba(0,255,136,.15)">🌐 Internet</button>
+  <button class="theme-btn" data-theme="computer" style="--btn-glow:rgba(124,58,237,.15)">💻 Computer</button>
+  <button class="theme-btn" data-theme="ocean" style="--btn-glow:rgba(0,212,255,.15)">🌊 Ocean</button>
+  <button class="theme-btn" data-theme="dev" style="--btn-glow:rgba(245,158,11,.15)">👨‍💻 Dev Life</button>
+</nav>
+
+<!-- ============================================================
+     THEME 1: JOURNEY TO MARS
+     ============================================================ -->
+<div id="theme-mars" class="theme-panel active">
+
+  <!-- Section 1: Hero -->
+  <section id="mars-hero" class="section">
+    <div class="stars-layer" id="marsStars"></div>
+    <div class="mars-hero-content">
+      <h1>JOURNEY<br>TO MARS</h1>
+      <p class="sub">// 54.6 MILLION KILOMETERS AWAY</p>
+    </div>
+    <div class="earth-mars-orbit">
+      <div class="orbit-line"></div>
+      <div class="earth-ball" title="Earth"></div>
+      <div class="rocket-anim">🚀</div>
+      <div class="mars-ball" title="Mars"></div>
+    </div>
+    <div class="section-label">01 / HERO</div>
+    <div class="scroll-hint"><span>SCROLL</span><div class="scroll-arrow"></div></div>
+  </section>
+
+  <!-- Section 2: Launch -->
+  <section id="mars-launch" class="section">
+    <div class="mars-section-inner reveal">
+      <h2>THE LAUNCH</h2>
+      <p>Every journey to Mars begins with a thunderous departure from Earth. The launch window — a precise alignment that occurs every 26 months — determines everything. Miss it, and wait two more years.</p>
+      <p>The Falcon Heavy or the SLS carries the spacecraft through Earth's atmosphere, shedding stages until only the capsule and its precious cargo remain, drifting towards the red horizon.</p>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num">26</div><div class="stat-label">MONTH WINDOW</div></div>
+        <div class="stat-card"><div class="stat-num">27k</div><div class="stat-label">KM/H SPEED</div></div>
+        <div class="stat-card"><div class="stat-num">8.5</div><div class="stat-label">MIN TO ORBIT</div></div>
+        <div class="stat-card"><div class="stat-num">3M</div><div class="stat-label">LBS THRUST</div></div>
+      </div>
+    </div>
+    <div class="section-label">02 / LAUNCH</div>
+  </section>
+
+  <!-- Section 3: Space Travel -->
+  <section id="mars-space" class="section">
+    <div class="stars-layer" id="marsStars2"></div>
+    <div class="mars-section-inner">
+      <h2 class="reveal">CROSSING THE VOID</h2>
+      <p class="reveal">7 months of silence. The spacecraft cruises through interplanetary space at 24 km/s relative to the Sun. Cosmic radiation, micro-meteorite impacts, and psychological isolation are the invisible enemies.</p>
+      <div class="timeline-mars">
+        <div class="tm-item">
+          <h3>Month 1–2 — Earth Departure Stage</h3>
+          <p>Transearth injection burn completed. The crew runs system diagnostics, manages oxygen recycling, and adapts to microgravity.</p>
+        </div>
+        <div class="tm-item">
+          <h3>Month 3–4 — Deep Space Cruise</h3>
+          <p>Solar panels generate reduced power as distance from Sun increases. Radiation shielding is tested continuously. Sleep cycles are regulated artificially.</p>
+        </div>
+        <div class="tm-item">
+          <h3>Month 5–6 — Mars Approach</h3>
+          <p>Mars grows from a dot to a recognizable sphere. Orbital insertion burns are calculated to the millisecond. One error means flying past forever.</p>
+        </div>
+        <div class="tm-item">
+          <h3>Month 7 — EDL: Entry, Descent, Landing</h3>
+          <p>Seven minutes of terror. The spacecraft hits atmosphere at 20,000 km/h. Heat shields glow white. Parachutes deploy. Retrorockets fire. Silence.</p>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">03 / VOYAGE</div>
+  </section>
+
+  <!-- Section 4: Landing & Exploration -->
+  <section id="mars-landing" class="section">
+    <div class="mars-surface"></div>
+    <div class="mars-section-inner reveal">
+      <h2>EXPLORING MARS</h2>
+      <p>The surface of Mars is a world of rust-red dust, towering volcanoes, and ancient riverbeds. Olympus Mons — the tallest volcano in the solar system — stands 21km high. Valles Marineris stretches 4,000km wide.</p>
+      <p>Select a rover to learn about Mars exploration:</p>
+      <div class="rover-interactive">
+        <button class="rover-btn active" data-rover="curiosity">Curiosity</button>
+        <button class="rover-btn" data-rover="perseverance">Perseverance</button>
+        <button class="rover-btn" data-rover="ingenuity">Ingenuity</button>
+        <button class="rover-btn" data-rover="sojourner">Sojourner</button>
+      </div>
+      <div class="rover-info" id="roverInfo">
+        <strong>Curiosity (2012–present):</strong> NASA's car-sized rover has been exploring Gale Crater for over a decade. It confirmed Mars once had liquid water and conditions suitable for microbial life, revolutionizing our understanding of the red planet.
+      </div>
+    </div>
+    <div class="section-label">04 / EXPLORE</div>
+  </section>
+
+  <!-- Section 5: The Future -->
+  <section id="mars-future" class="section">
+    <div class="stars-layer" id="marsStars3"></div>
+    <div class="mars-section-inner reveal">
+      <h2>THE FUTURE OF MARS</h2>
+      <p>The dream doesn't stop at exploration. Scientists and engineers envision terraforming Mars over centuries — warming the atmosphere, introducing liquid water, creating breathable air. A second home for humanity.</p>
+      <p>SpaceX's Starship aims to carry 100 people per flight. By 2050, the first permanent Martian colony could house thousands of pioneers living in pressurised domes, growing food in underground greenhouses, and building a new civilization.</p>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num">2035</div><div class="stat-label">FIRST HUMAN</div></div>
+        <div class="stat-card"><div class="stat-num">2050</div><div class="stat-label">FIRST COLONY</div></div>
+        <div class="stat-card"><div class="stat-num">100</div><div class="stat-label">STARSHIP SEATS</div></div>
+        <div class="stat-card"><div class="stat-num">∞</div><div class="stat-label">HUMAN POTENTIAL</div></div>
+      </div>
+    </div>
+    <div class="section-label">05 / FUTURE</div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     THEME 2: EVOLUTION OF THE INTERNET
+     ============================================================ -->
+<div id="theme-internet" class="theme-panel">
+
+  <!-- Section 1: Hero -->
+  <section id="net-hero" class="section">
+    <canvas class="web3-canvas" id="networkCanvas"></canvas>
+    <div class="terminal-container">
+      <div class="terminal-box">
+        <div class="terminal-header">
+          <div class="t-dot r"></div><div class="t-dot y"></div><div class="t-dot g"></div>
+        </div>
+        <div class="terminal-line">
+          <span class="comment"># Evolution of the Internet</span><br>
+          <span class="cmd">$ </span>ssh arpanet@1969.network<br>
+          <span style="color:#00ff88">Connection established...</span><br>
+          <span class="cmd">$ </span>traceroute humanity<br>
+          <span style="color:rgba(0,255,136,.5)">Tracing route... 1969 → 1991 → 2004 → 2007 → 2024 → ∞</span><br>
+          <span class="cmd">$ </span>load --story<span class="blink">█</span>
+        </div>
+      </div>
+      <div class="net-title reveal">WEB ODYSSEY</div>
+      <div class="net-sub reveal">FROM ARPANET TO THE METAVERSE</div>
+    </div>
+    <div class="section-label">01 / HERO</div>
+    <div class="scroll-hint"><span>SCROLL</span><div class="scroll-arrow"></div></div>
+  </section>
+
+  <!-- Section 2: ARPANET -->
+  <section id="net-arpanet" class="section">
+    <div class="net-section-inner">
+      <h2 class="reveal">ARPANET & THE BIRTH</h2>
+      <p class="reveal">1969. A team at UCLA sends the first message across ARPANET — "LO" before the system crashed trying to send "LOGIN." Two nodes. One idea. The seed of everything.</p>
+      <div class="era-grid reveal">
+        <div class="era-card">
+          <div class="era-year">1969</div>
+          <div class="era-name">ARPANET</div>
+          <div class="era-desc">First packet-switched network. 4 nodes. Military research communication. The original internet.</div>
+          <span class="era-tag">PACKET SWITCHING</span>
+        </div>
+        <div class="era-card">
+          <div class="era-year">1983</div>
+          <div class="era-name">TCP/IP Adoption</div>
+          <div class="era-desc">The internet protocol suite becomes the universal language of networked computers worldwide.</div>
+          <span class="era-tag">PROTOCOL STANDARD</span>
+        </div>
+        <div class="era-card">
+          <div class="era-year">1991</div>
+          <div class="era-name">World Wide Web</div>
+          <div class="era-desc">Tim Berners-Lee invents HTML, HTTP, and URLs. The web goes public. Everything changes.</div>
+          <span class="era-tag">WWW BORN</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">02 / ORIGIN</div>
+  </section>
+
+  <!-- Section 3: Dot-com & Social -->
+  <section id="net-dotcom" class="section">
+    <div class="net-section-inner">
+      <h2 class="reveal">THE DOT-COM ERA</h2>
+      <p class="reveal">The 1990s saw explosive growth — Amazon, Google, eBay. Then the bubble burst in 2000, wiping $5 trillion in value. But the survivors rebuilt the foundations of the modern web.</p>
+      <div style="max-width:600px;width:100%;margin:0 auto;" class="reveal">
+        <p style="margin-bottom:20px;font-size:.85rem;color:rgba(0,255,136,.6);text-align:center;letter-spacing:.1em;">INTERNET SPEED GROWTH</p>
+        <div class="speed-meter">
+          <div class="speed-item">
+            <div class="speed-label"><span>Dial-up (1995)</span><span>56 Kbps</span></div>
+            <div class="speed-bar-bg"><div class="speed-bar-fill" data-width="4"></div></div>
+          </div>
+          <div class="speed-item">
+            <div class="speed-label"><span>Broadband (2002)</span><span>3 Mbps</span></div>
+            <div class="speed-bar-bg"><div class="speed-bar-fill" data-width="20"></div></div>
+          </div>
+          <div class="speed-item">
+            <div class="speed-label"><span>Cable (2010)</span><span>50 Mbps</span></div>
+            <div class="speed-bar-bg"><div class="speed-bar-fill" data-width="45"></div></div>
+          </div>
+          <div class="speed-item">
+            <div class="speed-label"><span>Fibre (2020)</span><span>1 Gbps</span></div>
+            <div class="speed-bar-bg"><div class="speed-bar-fill" data-width="75"></div></div>
+          </div>
+          <div class="speed-item">
+            <div class="speed-label"><span>5G / 6G (2025)</span><span>10+ Gbps</span></div>
+            <div class="speed-bar-bg"><div class="speed-bar-fill" data-width="95"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">03 / DOTCOM</div>
+  </section>
+
+  <!-- Section 4: Social & Mobile -->
+  <section id="net-social" class="section">
+    <div class="net-section-inner">
+      <h2 class="reveal">SOCIAL & MOBILE WEB</h2>
+      <p class="reveal">Facebook. YouTube. Twitter. The iPhone. Mobile internet transformed humans from consumers into creators. 5 billion people now connected. 500 hours of video uploaded every minute.</p>
+      <div class="era-grid reveal">
+        <div class="era-card">
+          <div class="era-year">2004</div>
+          <div class="era-name">Web 2.0 / Social</div>
+          <div class="era-desc">User-generated content explodes. MySpace, Facebook, YouTube change how humans relate online.</div>
+          <span class="era-tag">USER CONTENT</span>
+        </div>
+        <div class="era-card">
+          <div class="era-year">2007</div>
+          <div class="era-name">Mobile Internet</div>
+          <div class="era-desc">The iPhone redefines access. The internet moves from desk to pocket. Location-aware, always-on.</div>
+          <span class="era-tag">MOBILE FIRST</span>
+        </div>
+        <div class="era-card">
+          <div class="era-year">2015</div>
+          <div class="era-name">IoT & Cloud</div>
+          <div class="era-desc">Everything becomes connected. Smart fridges. Wearables. The cloud stores our entire lives.</div>
+          <span class="era-tag">EVERYTHING CONNECTED</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">04 / SOCIAL</div>
+  </section>
+
+  <!-- Section 5: Web3 Future -->
+  <section id="net-future" class="section">
+    <canvas class="web3-canvas" id="networkCanvas2"></canvas>
+    <div class="net-section-inner">
+      <h2 class="reveal">WEB3 & BEYOND</h2>
+      <p class="reveal">Decentralization. Blockchain. AI. The next web isn't owned by corporations — it's owned by you. Smart contracts, DAOs, and spatial computing redefine reality itself.</p>
+      <div class="era-grid reveal">
+        <div class="era-card">
+          <div class="era-year">2020s</div>
+          <div class="era-name">AI Web</div>
+          <div class="era-desc">Large language models reshape how we search, create, and communicate. Intelligence becomes a utility.</div>
+          <span class="era-tag">AI EVERYWHERE</span>
+        </div>
+        <div class="era-card">
+          <div class="era-year">Now</div>
+          <div class="era-name">Web3</div>
+          <div class="era-desc">Blockchain, NFTs, DeFi, DAOs — a decentralized internet where users control their own data and assets.</div>
+          <span class="era-tag">DECENTRALIZED</span>
+        </div>
+        <div class="era-card">
+          <div class="era-year">2030+</div>
+          <div class="era-name">Spatial Web</div>
+          <div class="era-desc">AR glasses, brain-computer interfaces, and the metaverse merge digital and physical existence entirely.</div>
+          <span class="era-tag">SPATIAL COMPUTING</span>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">05 / FUTURE</div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     THEME 3: INSIDE A COMPUTER
+     ============================================================ -->
+<div id="theme-computer" class="theme-panel">
+
+  <!-- Section 1: Hero -->
+  <section id="comp-hero" class="section">
+    <div class="circuit-bg"></div>
+    <div class="comp-hero-content">
+      <h1>INSIDE A<br>COMPUTER</h1>
+      <p class="sub">// EXPLORING THE SILICON UNIVERSE</p>
+      <div class="motherboard-viz">
+        <div class="mb-border"></div>
+        <div class="comp-chip cpu-chip" title="Central Processing Unit">CPU</div>
+        <div class="comp-chip ram-chip" title="Random Access Memory">RAM — DDR5</div>
+        <div class="comp-chip gpu-chip" title="Graphics Processing Unit">GPU</div>
+        <div class="comp-chip storage-chip" title="NVMe Storage">NVMe SSD</div>
+        <div class="comp-chip net-chip" title="Network Card">NIC</div>
+        <!-- Circuit lines -->
+        <div class="circuit-line" style="left:180px;top:140px;width:80px;height:2px;transform:rotate(-20deg)"></div>
+        <div class="circuit-line" style="left:180px;top:130px;width:2px;height:70px"></div>
+        <div class="circuit-line" style="left:300px;top:120px;width:2px;height:60px"></div>
+        <div class="circuit-line" style="left:200px;top:190px;width:100px;height:2px"></div>
+      </div>
+    </div>
+    <div class="section-label">01 / HERO</div>
+    <div class="scroll-hint"><span>SCROLL</span><div class="scroll-arrow"></div></div>
+  </section>
+
+  <!-- Section 2: CPU -->
+  <section id="comp-cpu-sec" class="section">
+    <div class="comp-section-inner">
+      <h2 class="reveal">THE BRAIN — CPU</h2>
+      <p class="reveal">The Central Processing Unit is the brain of your computer. It executes billions of instructions per second — every keystroke, click, and calculation passes through here. Modern CPUs pack billions of transistors into a chip the size of your thumbnail.</p>
+      <div class="process-steps reveal">
+        <div class="ps-step"><div class="ps-icon">📥</div>FETCH</div>
+        <div class="ps-step"><div class="ps-icon">🔍</div>DECODE</div>
+        <div class="ps-step"><div class="ps-icon">⚙️</div>EXECUTE</div>
+        <div class="ps-step"><div class="ps-icon">✅</div>WRITE BACK</div>
+      </div>
+      <p class="reveal" style="margin-top:24px">This cycle — Fetch, Decode, Execute, Write-back — repeats billions of times per second. Your 5GHz processor performs 5 billion cycles every single second, coordinating all the other components in perfect synchrony.</p>
+    </div>
+    <div class="section-label">02 / CPU</div>
+  </section>
+
+  <!-- Section 3: Memory -->
+  <section id="comp-memory" class="section">
+    <div class="comp-section-inner">
+      <h2 class="reveal">MEMORY — RAM & STORAGE</h2>
+      <p class="reveal">RAM is your computer's short-term memory — lightning fast but temporary. Open a browser tab, and its data lives in RAM. Close the laptop, and it's gone. Storage is permanent — your SSD writes data as electrical charges trapped in floating-gate transistors.</p>
+      <div class="comp-cards reveal">
+        <div class="comp-card cc-ram">
+          <div class="cc-icon">🟢</div>
+          <div class="cc-name" style="color:#22c55e">RAM — DDR5</div>
+          <div class="cc-desc">Volatile memory. Blazingly fast at ~50 GB/s. Temporary workspace for running programs and open files.</div>
+          <div class="cc-spec">Latency: ~10ns | Capacity: 8–128GB</div>
+        </div>
+        <div class="comp-card cc-storage">
+          <div class="cc-icon">💾</div>
+          <div class="cc-name" style="color:#60a5fa">NVMe SSD</div>
+          <div class="cc-desc">Non-volatile flash storage. 7 GB/s sequential read. Your files persist even without power.</div>
+          <div class="cc-spec">Latency: ~20µs | Capacity: 256GB–8TB</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">03 / MEMORY</div>
+  </section>
+
+  <!-- Section 4: GPU -->
+  <section id="comp-gpu-sec" class="section">
+    <div class="comp-section-inner">
+      <h2 class="reveal">THE POWERHOUSE — GPU</h2>
+      <p class="reveal">While the CPU excels at sequential tasks, the GPU runs thousands of operations simultaneously. A modern GPU contains 10,000+ cores — perfect for rendering pixels, training AI models, and mining cryptocurrency. It's parallel computing taken to the extreme.</p>
+      <div class="comp-cards reveal">
+        <div class="comp-card cc-gpu">
+          <div class="cc-icon">🎮</div>
+          <div class="cc-name" style="color:#ec4899">CUDA Cores</div>
+          <div class="cc-desc">Thousands of small processors running in parallel. Every pixel you see was calculated by one of these.</div>
+          <div class="cc-spec">RTX 5090: 21,760 CUDA cores</div>
+        </div>
+        <div class="comp-card cc-gpu" style="border-color:rgba(167,139,250,.3)">
+          <div class="cc-icon">🧠</div>
+          <div class="cc-name" style="color:#a78bfa">Tensor Cores</div>
+          <div class="cc-desc">Specialized cores for AI matrix math. These power modern machine learning and neural network training.</div>
+          <div class="cc-spec">Up to 1,800 TOPS AI performance</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">04 / GPU</div>
+  </section>
+
+  <!-- Section 5: All Together -->
+  <section id="comp-network" class="section">
+    <div class="circuit-bg" style="opacity:.08"></div>
+    <div class="comp-section-inner">
+      <h2 class="reveal">ALL COMPONENTS — UNIFIED</h2>
+      <p class="reveal">Every component communicates through the motherboard's PCIe bus at blazing speeds. Together, CPU, GPU, RAM, Storage, and Network form a perfectly orchestrated silicon symphony — executing your intent millions of times per second.</p>
+      <div class="comp-cards reveal">
+        <div class="comp-card cc-cpu">
+          <div class="cc-icon">🔷</div>
+          <div class="cc-name" style="color:#a78bfa">CPU</div>
+          <div class="cc-desc">The orchestrator — coordinates all other components.</div>
+        </div>
+        <div class="comp-card cc-ram">
+          <div class="cc-icon">🟢</div>
+          <div class="cc-name" style="color:#22c55e">RAM</div>
+          <div class="cc-desc">Active workspace — fast, ephemeral memory.</div>
+        </div>
+        <div class="comp-card cc-gpu">
+          <div class="cc-icon">🔴</div>
+          <div class="cc-name" style="color:#ec4899">GPU</div>
+          <div class="cc-desc">Parallel powerhouse for visuals and AI.</div>
+        </div>
+        <div class="comp-card cc-storage">
+          <div class="cc-icon">🔵</div>
+          <div class="cc-name" style="color:#60a5fa">Storage</div>
+          <div class="cc-desc">Permanent memory — persists all your data.</div>
+        </div>
+        <div class="comp-card cc-net">
+          <div class="cc-icon">🟡</div>
+          <div class="cc-name" style="color:#fbbf24">Network</div>
+          <div class="cc-desc">The bridge — connects to the world.</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">05 / UNIFIED</div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     THEME 4: OCEAN DEPTHS
+     ============================================================ -->
+<div id="theme-ocean" class="theme-panel">
+
+  <!-- Depth Meter (fixed) -->
+  <div class="depth-meter" id="depthMeter">
+    <div class="dm-label">DEPTH</div>
+    <div class="dm-bar"><div class="dm-fill" id="dmFill"></div></div>
+    <div class="dm-depth" id="dmDepth">0m</div>
+  </div>
+
+  <!-- Section 1: Hero -->
+  <section id="ocean-hero" class="section">
+    <div class="ocean-surface">
+      <div class="wave wave1"></div>
+      <div class="wave wave2"></div>
+      <div class="wave wave3"></div>
+    </div>
+    <div class="bubbles" id="oceanBubbles"></div>
+    <div class="ocean-hero-content">
+      <h1>Ocean<br><em>Depths</em></h1>
+      <p class="sub">DIVE INTO THE FINAL FRONTIER</p>
+    </div>
+    <div class="section-label">01 / SURFACE</div>
+    <div class="scroll-hint"><span>DIVE</span><div class="scroll-arrow"></div></div>
+  </section>
+
+  <!-- Section 2: Sunlight Zone -->
+  <section id="zone-sunlight" class="section">
+    <div class="bubbles" id="bubbles2"></div>
+    <div class="depth-content">
+      <div class="depth-badge reveal">🌊 0–200 METERS</div>
+      <h2 class="depth-title reveal">Sunlight Zone</h2>
+      <p class="depth-desc reveal">The epipelagic zone — where sunlight penetrates and photosynthesis thrives. Home to 90% of all marine life. Warm, bright, and teeming with biodiversity from colourful coral reefs to mighty blue whales.</p>
+      <div class="creature-gallery reveal">
+        <div class="creature-card"><div class="creature-emoji">🐠</div><div class="creature-name">Clownfish</div></div>
+        <div class="creature-card"><div class="creature-emoji">🦈</div><div class="creature-name">Great White</div></div>
+        <div class="creature-card"><div class="creature-emoji">🐬</div><div class="creature-name">Dolphin</div></div>
+        <div class="creature-card"><div class="creature-emoji">🐢</div><div class="creature-name">Sea Turtle</div></div>
+        <div class="creature-card"><div class="creature-emoji">🦑</div><div class="creature-name">Squid</div></div>
+      </div>
+    </div>
+    <div class="section-label">02 / SUNLIGHT</div>
+  </section>
+
+  <!-- Section 3: Twilight Zone -->
+  <section id="zone-twilight" class="section">
+    <div class="depth-content">
+      <div class="depth-badge reveal">🌑 200–1000 METERS</div>
+      <h2 class="depth-title reveal">Twilight Zone</h2>
+      <p class="depth-desc reveal">The mesopelagic zone — dim, cold, and under crushing pressure. No photosynthesis here. Creatures have evolved bioluminescence to hunt, communicate, and lure prey in the permanent dusk. The pressure is 100 times that of the surface.</p>
+      <div class="creature-gallery reveal">
+        <div class="creature-card"><div class="creature-emoji">🦑</div><div class="creature-name">Humboldt Squid</div></div>
+        <div class="creature-card"><div class="creature-emoji">🐙</div><div class="creature-name">Octopus</div></div>
+        <div class="creature-card"><div class="creature-emoji">🐟</div><div class="creature-name">Lanternfish</div></div>
+        <div class="creature-card"><div class="creature-emoji">🦐</div><div class="creature-name">Mysid Shrimp</div></div>
+      </div>
+    </div>
+    <div class="section-label">03 / TWILIGHT</div>
+  </section>
+
+  <!-- Section 4: Midnight Zone -->
+  <section id="zone-midnight" class="section">
+    <!-- Bioluminescent dots -->
+    <div id="bioLums"></div>
+    <div class="depth-content">
+      <div class="depth-badge reveal" style="color:#7c3aed;border-color:rgba(124,58,237,.4)">🌌 1000–4000 METERS</div>
+      <h2 class="depth-title reveal">Midnight Zone</h2>
+      <p class="depth-desc reveal">Total darkness. Freezing temperatures of 4°C. Pressures of 400 atmospheres. Life here is alien — anglerfish lure prey with glowing lures, viperfish stun with needle-like teeth, and vampire squid drift like living shadows.</p>
+      <div class="creature-gallery reveal">
+        <div class="creature-card" style="border-color:rgba(124,58,237,.3)"><div class="creature-emoji">🐟</div><div class="creature-name">Anglerfish</div></div>
+        <div class="creature-card" style="border-color:rgba(124,58,237,.3)"><div class="creature-emoji">🦑</div><div class="creature-name">Vampire Squid</div></div>
+        <div class="creature-card" style="border-color:rgba(124,58,237,.3)"><div class="creature-emoji">🐡</div><div class="creature-name">Viperfish</div></div>
+      </div>
+    </div>
+    <div class="section-label">04 / MIDNIGHT</div>
+  </section>
+
+  <!-- Section 5: Abyssal & Hadal -->
+  <section id="zone-abyssal" class="section">
+    <div class="depth-content">
+      <div class="depth-badge reveal" style="color:#fff;border-color:rgba(255,255,255,.2)">⚫ 4000–11000 METERS</div>
+      <h2 class="depth-title reveal">The Abyss</h2>
+      <p class="depth-desc reveal">The hadal zone — named after Hades, god of the underworld. The Mariana Trench plunges 11,034 metres — deep enough to submerge Mount Everest with 2 kilometres to spare. Only 3 people have ever descended here. Yet even here, life persists: amphipods, sea cucumbers, and snailfish thrive where pressure would crush a submarine.</p>
+      <div class="creature-gallery reveal">
+        <div class="creature-card" style="border-color:rgba(255,255,255,.1)"><div class="creature-emoji">🦐</div><div class="creature-name">Amphipod</div></div>
+        <div class="creature-card" style="border-color:rgba(255,255,255,.1)"><div class="creature-emoji">🐠</div><div class="creature-name">Snailfish</div></div>
+        <div class="creature-card" style="border-color:rgba(255,255,255,.1)"><div class="creature-emoji">🌊</div><div class="creature-name">Sea Cucumber</div></div>
+      </div>
+    </div>
+    <div class="section-label">05 / ABYSS</div>
+  </section>
+
+</div>
+
+<!-- ============================================================
+     THEME 5: LIFE OF A DEVELOPER
+     ============================================================ -->
+<div id="theme-dev" class="theme-panel">
+
+  <!-- Section 1: Hero -->
+  <section id="dev-hero" class="section">
+    <div class="dev-hero-content">
+      <h1>LIFE OF A<br>DEVELOPER</h1>
+      <p class="dev-sub">A tragicomedy in five acts ☕</p>
+      <div class="coffee-counter">
+        <button class="coffee-btn" id="coffeeMinus">−</button>
+        <div>
+          <div class="coffee-count" id="coffeeCount">0</div>
+          <div class="coffee-label">☕ cups today</div>
+        </div>
+        <button class="coffee-btn" id="coffeePlus">+</button>
+      </div>
+    </div>
+    <div class="section-label">01 / BIRTH</div>
+    <div class="scroll-hint"><span>SCROLL</span><div class="scroll-arrow"></div></div>
+  </section>
+
+  <!-- Section 2: Learning HTML -->
+  <section id="dev-html" class="section">
+    <div class="dev-section-inner">
+      <h2 class="reveal">ACT I: "I KNOW HTML!"</h2>
+      <p class="reveal">It starts innocently. You centre a div. It works. You feel invincible. Then someone says "make it responsive" and you enter a 3-year loop of Stack Overflow, YouTube tutorials, and crying at 2AM.</p>
+      <div class="code-snippet reveal">
+<span class="code-cm">&lt;!-- Day 1: I am a god --&gt;</span>
+<span class="code-kw">&lt;center&gt;</span><span class="code-str">Hello World!</span><span class="code-kw">&lt;/center&gt;</span>
+
+<span class="code-cm">&lt;!-- Day 30: What even is CSS? --&gt;</span>
+<span class="code-fn">.container</span> {
+  <span class="code-kw">margin-left</span>: <span class="code-num">auto</span>;
+  <span class="code-kw">margin-right</span>: <span class="code-num">auto</span>;
+  <span class="code-cm">/* WHY WON'T YOU CENTER?? */</span>
+}
+
+<span class="code-cm">&lt;!-- Day 365: Enlightenment --&gt;</span>
+<span class="code-fn">.container</span> {
+  <span class="code-kw">display</span>: <span class="code-num">flex</span>;
+  <span class="code-kw">align-items</span>: <span class="code-num">center</span>;
+  <span class="code-kw">justify-content</span>: <span class="code-num">center</span>;
+}
+      </div>
+      <div class="stage-path">
+        <div class="stage-item">
+          <div class="stage-icon">🌱</div>
+          <div class="stage-text">
+            <h3>THE SPARK</h3>
+            <p>You see a cool website. You right-click → View Source. Your life is over. In the best possible way.</p>
+          </div>
+        </div>
+        <div class="stage-item">
+          <div class="stage-icon">📚</div>
+          <div class="stage-text">
+            <h3>TUTORIAL HELL</h3>
+            <p>10 courses started. 0 completed. You can build a todo app in 7 different frameworks but can't land a job.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">02 / LEARNING</div>
+  </section>
+
+  <!-- Section 3: Debugging -->
+  <section id="dev-debug" class="section">
+    <div class="dev-section-inner">
+      <h2 class="reveal">ACT II: THE BUG MENAGERIE</h2>
+      <p class="reveal">You will spend 70% of your career debugging. The other 30% is creating bugs you'll debug later. Every developer has a rogue's gallery of nemeses — hover to meet yours:</p>
+      <div class="bug-hunt reveal">
+        <div class="bug-card" style="--emoji:'🐛'">
+          <div class="bug-emoji">🐛</div>
+          <div class="bug-name">The Heisenbug</div>
+          <div class="bug-horror">Disappears when you try to debug it. Real. Replicable. Infuriating.</div>
+        </div>
+        <div class="bug-card" style="--emoji:'👻'">
+          <div class="bug-emoji">👻</div>
+          <div class="bug-name">Works On My Machine</div>
+          <div class="bug-horror">Production is on fire. Your laptop is fine. Nobody knows why.</div>
+        </div>
+        <div class="bug-card" style="--emoji:'🕰️'">
+          <div class="bug-emoji">🕰️</div>
+          <div class="bug-name">The Off-By-One</div>
+          <div class="bug-horror">Array index 0 vs 1. Ruins everything. Always.</div>
+        </div>
+        <div class="bug-card" style="--emoji:'🌀'">
+          <div class="bug-emoji">🌀</div>
+          <div class="bug-name">Infinite Loop</div>
+          <div class="bug-horror">Your CPU fan starts spinning. You wait. And wait. Forever.</div>
+        </div>
+        <div class="bug-card" style="--emoji:'💀'">
+          <div class="bug-emoji">💀</div>
+          <div class="bug-name">Null Pointer</div>
+          <div class="bug-horror">"Cannot read property of undefined." The classic. The cursed.</div>
+        </div>
+        <div class="bug-card" style="--emoji:'🎭'">
+          <div class="bug-emoji">🎭</div>
+          <div class="bug-name">Race Condition</div>
+          <div class="bug-horror">Async chaos. Two threads walk into a bar, one wins, data corrupts.</div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">03 / BUGS</div>
+  </section>
+
+  <!-- Section 4: Deadlines -->
+  <section id="dev-deadline" class="section">
+    <div class="dev-section-inner">
+      <h2 class="reveal">ACT III: DEADLINE DOOM</h2>
+      <p class="reveal">The PM said "just a small change." The designer added 47 new screens at 4PM. It's due tomorrow. The sprint is a sprint in name only — it's a marathon through quicksand.</p>
+      <div class="deadline-bar reveal">
+        <div class="dl-item">
+          <div class="dl-top"><span class="dl-project">🔥 "Quick Fix" Feature</span><span class="dl-time" style="color:#ef4444">DUE: YESTERDAY</span></div>
+          <div class="dl-bar-bg"><div class="dl-fill critical" data-width="95"></div></div>
+        </div>
+        <div class="dl-item">
+          <div class="dl-top"><span class="dl-project">📱 Mobile Responsive</span><span class="dl-time" style="color:#f59e0b">DUE: 2 HOURS</span></div>
+          <div class="dl-bar-bg"><div class="dl-fill warning" data-width="72"></div></div>
+        </div>
+        <div class="dl-item">
+          <div class="dl-top"><span class="dl-project">🧪 Write Unit Tests</span><span class="dl-time" style="color:#22c55e">DUE: SOMEDAY</span></div>
+          <div class="dl-bar-bg"><div class="dl-fill ok" data-width="12"></div></div>
+        </div>
+        <div class="dl-item">
+          <div class="dl-top"><span class="dl-project">📚 Update Documentation</span><span class="dl-time" style="color:#22c55e">DUE: NEVER</span></div>
+          <div class="dl-bar-bg"><div class="dl-fill ok" data-width="3"></div></div>
+        </div>
+      </div>
+      <div class="code-snippet reveal" style="margin-top:24px">
+<span class="code-cm">// git commit history during deadline week</span>
+<span class="code-str">"initial commit"</span>
+<span class="code-str">"fix bug"</span>
+<span class="code-str">"fix the fix"</span>
+<span class="code-str">"WHY IS THIS NOT WORKING"</span>
+<span class="code-str">"ok it works don't touch"</span>
+<span class="code-str">"please work"</span>
+<span class="code-str">"final FINAL version"</span>
+<span class="code-str">"ok THIS is the final version"</span>
+<span class="code-err">"revert everything i quit"</span>
+      </div>
+    </div>
+    <div class="section-label">04 / DEADLINE</div>
+  </section>
+
+  <!-- Section 5: The Senior Dev -->
+  <section id="dev-senior" class="section">
+    <div class="dev-section-inner">
+      <h2 class="reveal">ACT V: ENLIGHTENMENT</h2>
+      <p class="reveal">Years pass. Stack Overflow becomes home. You stop googling "how to exit vim" every day. You write clean code. You mentor juniors. You understand that the best code is the code that doesn't exist. You are... a Senior Developer.</p>
+      <div class="stage-path">
+        <div class="stage-item">
+          <div class="stage-icon">🏆</div>
+          <div class="stage-text">
+            <h3>THE REALISATION</h3>
+            <p>The best developers aren't the ones who know everything. They're the ones who know how to find anything, and which questions to ask.</p>
+          </div>
+        </div>
+        <div class="stage-item">
+          <div class="stage-icon">🧘</div>
+          <div class="stage-text">
+            <h3>ZEN MODE</h3>
+            <p>You don't panic at production outages anymore. You've seen worse. You've caused worse. You've fixed worse at 3AM on Christmas Day.</p>
+          </div>
+        </div>
+        <div class="stage-item">
+          <div class="stage-icon">🚀</div>
+          <div class="stage-text">
+            <h3>THE MISSION CONTINUES</h3>
+            <p>Every day is a new bug, a new framework, a new paradigm shift. And you wouldn't have it any other way. Because you're a developer. This is your life. Embrace it. ☕</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">05 / SENIOR</div>
+  </section>
+
+</div>
+
+<script>
+// ============================================================
+// CURSOR
+// ============================================================
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// ============================================================
+// LOADER
+// ============================================================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const loader = document.getElementById('loader');
+    loader.classList.add('hidden');
+    setTimeout(() => loader.style.display = 'none', 800);
+  }, 1200);
+});
+
+// ============================================================
+// SCROLL PROGRESS
+// ============================================================
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const winScroll = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = docHeight > 0 ? (winScroll / docHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+});
+
+// ============================================================
+// THEME SWITCHING
+// ============================================================
+const themes = {
+  mars: { accent: '#ff4500', bg: '#000' },
+  internet: { accent: '#00ff88', bg: '#000' },
+  computer: { accent: '#7c3aed', bg: '#050010' },
+  ocean: { accent: '#00d4ff', bg: '#000' },
+  dev: { accent: '#f59e0b', bg: '#0a0a0a' }
+};
+
+const themeBtns = document.querySelectorAll('.theme-btn');
+const themePanels = document.querySelectorAll('.theme-panel');
+
+function switchTheme(themeId) {
+  themePanels.forEach(p => {
+    p.classList.remove('active');
+    p.style.display = 'none';
+  });
+  themeBtns.forEach(b => b.classList.remove('active'));
+
+  const panel = document.getElementById('theme-' + themeId);
+  const btn = document.querySelector(`[data-theme="${themeId}"]`);
+
+  panel.style.display = 'block';
+  requestAnimationFrame(() => {
+    panel.classList.add('active');
+  });
+  btn.classList.add('active');
+
+  const t = themes[themeId];
+  document.documentElement.style.setProperty('--accent', t.accent);
+  document.documentElement.style.setProperty('--accent-current', t.accent);
+  document.body.style.background = t.bg;
+  progressBar.style.background = t.accent;
+
+  // Show/hide depth meter
+  const dm = document.getElementById('depthMeter');
+  if (dm) dm.classList.toggle('visible', themeId === 'ocean');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(initReveal, 300);
+
+  // Theme-specific inits
+  if (themeId === 'internet') { initNetworkCanvas('networkCanvas'); initNetworkCanvas('networkCanvas2'); }
+  if (themeId === 'ocean') { initBubbles(); initBiolum(); }
+  if (themeId === 'mars') { initStars('marsStars'); initStars('marsStars2'); initStars('marsStars3'); }
+}
+
+themeBtns.forEach(btn => {
+  btn.addEventListener('click', () => switchTheme(btn.dataset.theme));
+});
+
+// ============================================================
+// STARS (Mars)
+// ============================================================
+function initStars(containerId) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = '';
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      --d:${2+Math.random()*4}s;--delay:${Math.random()*4}s;
+      opacity:${Math.random()*.8+.2};
+    `;
+    container.appendChild(s);
+  }
+}
+initStars('marsStars');
+
+// ============================================================
+// NETWORK CANVAS (Internet)
+// ============================================================
+function initNetworkCanvas(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let nodes = [];
+  let raf;
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    nodes = Array.from({length: 50}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - .5) * .4,
+      vy: (Math.random() - .5) * .4,
+      r: Math.random() * 2 + 1
+    }));
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    nodes.forEach(n => {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+      if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+    });
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i+1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const d = Math.sqrt(dx*dx+dy*dy);
+        if (d < 120) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = `rgba(0,255,136,${(1-d/120)*.15})`;
+          ctx.lineWidth = .5;
+          ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(n => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(0,255,136,0.4)';
+      ctx.fill();
+    });
+    raf = requestAnimationFrame(draw);
+  }
+  if (raf) cancelAnimationFrame(raf);
+  draw();
+}
+
+// ============================================================
+// BUBBLES (Ocean)
+// ============================================================
+function initBubbles() {
+  ['oceanBubbles','bubbles2'].forEach(id => {
+    const container = document.getElementById(id);
+    if (!container) return;
+    container.innerHTML = '';
+    for (let i = 0; i < 20; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = Math.random() * 20 + 5;
+      b.style.cssText = `
+        width:${size}px;height:${size}px;
+        left:${Math.random()*100}%;
+        bottom:${Math.random()*20}%;
+        --d:${6+Math.random()*8}s;
+        --delay:${Math.random()*8}s;
+      `;
+      container.appendChild(b);
+    }
+  });
+}
+initBubbles();
+
+// ============================================================
+// BIOLUMINESCENCE (Ocean)
+// ============================================================
+function initBiolum() {
+  const container = document.getElementById('bioLums');
+  if (!container) return;
+  container.innerHTML = '';
+  const colors = ['#7c3aed','#ec4899','#00d4ff','#22c55e'];
+  for (let i = 0; i < 30; i++) {
+    const b = document.createElement('div');
+    b.className = 'biolum';
+    const size = Math.random() * 8 + 3;
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    b.style.cssText = `
+      width:${size}px;height:${size}px;
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      background:${color};
+      box-shadow:0 0 ${size*3}px ${color};
+      --d:${2+Math.random()*4}s;--delay:${Math.random()*4}s;
+    `;
+    container.appendChild(b);
+  }
+}
+initBiolum();
+
+// ============================================================
+// SCROLL REVEAL
+// ============================================================
+function initReveal() {
+  const reveals = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .tm-item, .stage-item');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        // Speed bars
+        e.target.querySelectorAll('.speed-bar-fill, .dl-fill').forEach(bar => {
+          setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+        });
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(el => observer.observe(el));
+}
+initReveal();
+
+// Also observe speed bars directly
+function initBars() {
+  const bars = document.querySelectorAll('.speed-bar-fill, .dl-fill');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        setTimeout(() => { e.target.style.width = e.target.dataset.width + '%'; }, 300);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  bars.forEach(b => observer.observe(b));
+}
+initBars();
+
+// ============================================================
+// OCEAN DEPTH METER
+// ============================================================
+const oceanSections = ['ocean-hero','zone-sunlight','zone-twilight','zone-midnight','zone-abyssal'];
+const depthValues = ['0m','200m','1,000m','4,000m','11,034m'];
+const depthPcts = [0, 20, 45, 70, 95];
+
+const depthObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = oceanSections.indexOf(e.target.id);
+      if (idx >= 0) {
+        const fill = document.getElementById('dmFill');
+        const depth = document.getElementById('dmDepth');
+        if (fill) fill.style.height = depthPcts[idx] + '%';
+        if (depth) depth.textContent = depthValues[idx];
+      }
+    }
+  });
+}, { threshold: 0.4 });
+
+oceanSections.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) depthObserver.observe(el);
+});
+
+// ============================================================
+// PARALLAX SCROLL
+// ============================================================
+window.addEventListener('scroll', () => {
+  const scrollY = window.scrollY;
+
+  // Mars parallax
+  const marsStars = document.getElementById('marsStars');
+  if (marsStars) marsStars.style.transform = `translateY(${scrollY * 0.3}px)`;
+
+  // Ocean hero parallax
+  const oceanHero = document.getElementById('ocean-hero');
+  if (oceanHero) {
+    const rect = oceanHero.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < window.innerHeight) {
+      const offset = scrollY * 0.2;
+      oceanHero.style.backgroundPositionY = offset + 'px';
+    }
+  }
+});
+
+// ============================================================
+// ROVER INTERACTIVE (Mars)
+// ============================================================
+const roverData = {
+  curiosity: "<strong>Curiosity (2012–present):</strong> NASA's car-sized rover has been exploring Gale Crater for over a decade. It confirmed Mars once had liquid water and conditions suitable for microbial life, and continues to analyze rock chemistry.",
+  perseverance: "<strong>Perseverance (2021–present):</strong> The most advanced rover ever built. It carries the Ingenuity helicopter, collects rock samples for future return to Earth, and searches for signs of ancient microbial life in Jezero Crater.",
+  ingenuity: "<strong>Ingenuity (2021–present):</strong> The first powered aircraft to fly on another planet. It has completed over 70 flights on Mars, proving that aerial exploration of other planets is possible. A technological breakthrough.",
+  sojourner: "<strong>Sojourner (1997):</strong> The first Mars rover. Tiny at 10kg but historic — it proved that remote-controlled robotic exploration was possible and analysed 16 rocks and soil patches in its 83-day mission."
+};
+document.querySelectorAll('.rover-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.rover-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const info = document.getElementById('roverInfo');
+    if (info) {
+      info.style.opacity = '0';
+      setTimeout(() => {
+        info.innerHTML = roverData[btn.dataset.rover];
+        info.style.opacity = '1';
+        info.style.transition = 'opacity .3s';
+      }, 200);
+    }
+  });
+});
+
+// ============================================================
+// COFFEE COUNTER (Dev)
+// ============================================================
+let coffeeCount = 0;
+const coffeeCountEl = document.getElementById('coffeeCount');
+const coffeePlus = document.getElementById('coffeePlus');
+const coffeeMinus = document.getElementById('coffeeMinus');
+if (coffeePlus) {
+  coffeePlus.addEventListener('click', () => {
+    coffeeCount++;
+    coffeeCountEl.textContent = coffeeCount;
+    coffeeCountEl.style.transform = 'scale(1.3)';
+    setTimeout(() => coffeeCountEl.style.transform = 'scale(1)', 200);
+    coffeeCountEl.style.transition = 'transform .2s';
+  });
+}
+if (coffeeMinus) {
+  coffeeMinus.addEventListener('click', () => {
+    if (coffeeCount > 0) coffeeCount--;
+    coffeeCountEl.textContent = coffeeCount;
+  });
+}
+
+// ============================================================
+// STICKY SCROLL — Mars hero parallax letters
+// ============================================================
+// (handled via CSS)
+
+// ============================================================
+// SMOOTH THEME TRANSITION
+// ============================================================
+// Initialize first theme
+document.getElementById('theme-mars').style.display = 'block';
+switchTheme('mars');
+</script>
+</body>
+</html>
